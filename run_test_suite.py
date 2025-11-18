@@ -4,7 +4,7 @@ import os
 
 def run_command(command):
     """Runs a command and returns its stdout."""
-    result = subprocess.run(command, shell=True, capture_output=True, text=True, executable='/bin/bash')
+    result = subprocess.run(command, shell=True, capture_output=True, text=True)
     if result.returncode != 0:
         print(f"Error running command: {command}")
         print(f"Stderr: {result.stderr}")
@@ -41,7 +41,7 @@ def main():
         with open("get_mnist_image.py", "w") as f:
             f.write(modified_get_image_content)
 
-        get_image_output = run_command("source lenet-env/bin/activate && python3 get_mnist_image.py")
+        get_image_output = run_command("lenet-env/bin/python3 get_mnist_image.py")
         if get_image_output is None:
             continue
 

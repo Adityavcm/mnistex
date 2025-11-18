@@ -4,85 +4,181 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MNIST Digit Predictor</title>
+    <title>NeuroDigit | AI Predictor</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Outfit:wght@300;400;600&display=swap"
+        rel="stylesheet">
 </head>
 
 <body>
+    <div class="bg-animation">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
     <div class="container">
         <header>
-            <h1>MNIST Digit Predictor</h1>
-            <p>Upload an image of a handwritten digit (0-9) to get a prediction.</p>
+            <div class="logo-container">
+                <div class="logo-icon">ND</div>
+                <h1>NeuroDigit</h1>
+            </div>
+            <p class="subtitle">Advanced Neural Network Digit Recognition</p>
         </header>
 
-        <main>
+        <main class="glass-card">
             <div class="upload-section">
                 <form id="upload-form">
-                    <div class="file-input-wrapper">
+                    <div class="drop-zone" id="drop-zone">
                         <input type="file" id="file-input" name="file" accept="image/*,.hex" required>
-                        <label for="file-input" class="file-label">
-                            <span class="icon">📁</span>
-                            <span class="text">Choose an image...</span>
-                        </label>
+                        <div class="drop-content">
+                            <div class="icon-wrapper">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                    stroke-linejoin="round" class="upload-icon">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="17 8 12 3 7 8"></polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                </svg>
+                            </div>
+                            <span class="text-main">Drag & Drop or Click to Upload</span>
+                            <span class="text-sub">Supports PNG, JPG, HEX</span>
+                        </div>
                     </div>
-                    <button type="submit" class="predict-btn">Predict</button>
+                    <button type="submit" class="predict-btn">
+                        <span class="btn-text">Initialize Prediction</span>
+                        <span class="btn-glitch">Initialize Prediction</span>
+                    </button>
                 </form>
             </div>
 
             <div id="result-section" class="hidden">
-                <div class="preview-container">
-                    <img id="image-preview" src="" alt="Uploaded Image">
-                </div>
-                <div class="prediction-result">
-                    <h2>Prediction: <span id="prediction-value">-</span></h2>
-                    <p>Confidence: <span id="confidence-value">-</span></p>
+                <div class="scan-line"></div>
+                <div class="result-grid">
+                    <div class="preview-container">
+                        <div class="preview-frame">
+                            <img id="image-preview" src="" alt="Analysis Target">
+                            <div class="corner corner-tl"></div>
+                            <div class="corner corner-tr"></div>
+                            <div class="corner corner-bl"></div>
+                            <div class="corner corner-br"></div>
+                        </div>
+                    </div>
+                    <div class="prediction-data">
+                        <div class="data-row">
+                            <span class="label">DETECTED DIGIT</span>
+                            <div class="value-container">
+                                <span id="prediction-value" class="neon-text">-</span>
+                            </div>
+                        </div>
+                        <div class="data-row">
+                            <span class="label">CONFIDENCE LEVEL</span>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" id="confidence-bar"></div>
+                            </div>
+                            <span id="confidence-value" class="mono-text">-</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </main>
 
         <footer>
-            <p>Powered by TensorFlow & Flask</p>
+            <p>SYSTEM STATUS: <span class="status-online">ONLINE</span> | v2.0.45</p>
         </footer>
     </div>
 
     <script>
         const form = document.getElementById('upload-form');
         const fileInput = document.getElementById('file-input');
-        const fileLabelText = document.querySelector('.file-label .text');
+        const dropZone = document.getElementById('drop-zone');
         const resultSection = document.getElementById('result-section');
         const imagePreview = document.getElementById('image-preview');
         const predictionValue = document.getElementById('prediction-value');
         const confidenceValue = document.getElementById('confidence-value');
+        const confidenceBar = document.getElementById('confidence-bar');
+        const submitBtn = form.querySelector('.predict-btn');
+        const btnText = submitBtn.querySelector('.btn-text');
+
+        // Click to upload
+        dropZone.addEventListener('click', function (e) {
+            // Don't trigger if clicking the file input itself
+            if (e.target !== fileInput) {
+                fileInput.click();
+            }
+        });
+
+        // Drag and Drop interactions
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight(e) {
+            dropZone.classList.add('highlight');
+        }
+
+        function unhighlight(e) {
+            dropZone.classList.remove('highlight');
+        }
+
+        dropZone.addEventListener('drop', handleDrop, false);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            fileInput.files = files;
+            handleFiles(files);
+        }
 
         fileInput.addEventListener('change', function (e) {
-            if (e.target.files.length > 0) {
-                const file = e.target.files[0];
-                fileLabelText.textContent = file.name;
+            handleFiles(this.files);
+        });
 
+        function handleFiles(files) {
+            if (files.length > 0) {
+                const file = files[0];
                 const reader = new FileReader();
                 reader.onload = function (e) {
                     imagePreview.src = e.target.result;
-                    resultSection.classList.add('hidden'); // Hide previous result until predicted
+                    resultSection.classList.add('hidden');
+                    // Update drop zone text to show filename
+                    const textMain = dropZone.querySelector('.text-main');
+                    textMain.textContent = file.name;
+                    dropZone.classList.add('has-file');
                 }
                 reader.readAsDataURL(file);
             }
-        });
+        }
 
         form.addEventListener('submit', async function (e) {
             e.preventDefault();
 
             if (fileInput.files.length === 0) {
-                alert('Please select a file first.');
+                alert('// ERROR: NO INPUT DETECTED');
                 return;
             }
 
             const formData = new FormData(form);
-            const submitBtn = form.querySelector('.predict-btn');
-            const originalBtnText = submitBtn.textContent;
 
             submitBtn.disabled = true;
-            submitBtn.textContent = 'Predicting...';
+            submitBtn.classList.add('loading');
+            btnText.textContent = 'PROCESSING...';
 
             try {
                 const response = await fetch('/predict', {
@@ -95,16 +191,25 @@
                 if (response.ok) {
                     predictionValue.textContent = data.digit;
                     confidenceValue.textContent = data.confidence;
+
+                    // Parse percentage for progress bar
+                    const percentage = parseFloat(data.confidence);
+                    confidenceBar.style.width = percentage + '%';
+
                     resultSection.classList.remove('hidden');
+
+                    // Scroll to result
+                    resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                 } else {
-                    alert('Error: ' + (data.error || 'Unknown error occurred'));
+                    alert('// SYSTEM ERROR: ' + (data.error || 'UNKNOWN ANOMALY'));
                 }
             } catch (error) {
                 console.error('Error:', error);
-                alert('An error occurred while processing your request.');
+                alert('// CRITICAL FAILURE: CONNECTION LOST');
             } finally {
                 submitBtn.disabled = false;
-                submitBtn.textContent = originalBtnText;
+                submitBtn.classList.remove('loading');
+                btnText.textContent = 'INITIALIZE PREDICTION';
             }
         });
     </script>

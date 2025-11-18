@@ -18,7 +18,7 @@ reg done;
 assign LEDR[3:0] = predicted_digit;
 assign LEDR[17] = done;
 
-// Use the push-button for reset (active low)
+// Use the push-button for reset (active high, since KEY[0] is active low)
 wire reset = ~KEY[0];
 // Use the switch for start
 wire start = SW[0];
