@@ -155,7 +155,11 @@
                 const file = files[0];
                 const reader = new FileReader();
                 reader.onload = function (e) {
-                    imagePreview.src = e.target.result;
+                    // For hex files, we'll get the actual image from the server response
+                    // For now, just show a placeholder or the raw data
+                    if (!file.name.toLowerCase().endsWith('.hex')) {
+                        imagePreview.src = e.target.result;
+                    }
                     resultSection.classList.add('hidden');
                     // Update drop zone text to show filename
                     const textMain = dropZone.querySelector('.text-main');
@@ -189,6 +193,11 @@
                 const data = await response.json();
 
                 if (response.ok) {
+                    // If server returned image data (for hex files), use it
+                    if (data.image_data) {
+                        imagePreview.src = data.image_data;
+                    }
+
                     predictionValue.textContent = data.digit;
                     confidenceValue.textContent = data.confidence;
 

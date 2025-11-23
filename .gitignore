@@ -1,3 +1,18 @@
-
-gemini.md
+# Environments
 lenet-env/
+
+# Python
+__pycache__/
+*.pyc
+
+# Model files
+*.h5
+*.hex
+
+# Verilog
+a
+a.out
+*.vvp
+
+# Gemini
+gemini.md

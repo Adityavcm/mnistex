@@ -5,7 +5,7 @@ import numpy as np
 (_, _), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
 
 # --- Select the first image and label from the test set ---
-image_index = 6
+image_index = 510
 selected_image = x_test[image_index]
 correct_label = y_test[image_index]
 

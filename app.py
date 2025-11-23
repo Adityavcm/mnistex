@@ -4,6 +4,7 @@ import tensorflow as tf
 from flask import Flask, request, render_template, jsonify
 from PIL import Image
 import io
+import base64
 
 app = Flask(__name__)
 
@@ -104,15 +105,38 @@ def predict():
     
     if file and model:
         try:
+            is_hex_file = file.filename.lower().endswith('.hex')
+            
             # Check file extension
-            if file.filename.lower().endswith('.hex'):
+            if is_hex_file:
                 # Read as text
                 content = file.read().decode('utf-8')
                 processed_img = parse_hex_image(content)
+                
+                # Create a displayable image from hex data
+                # Parse hex again to get pixel values for visualization
+                lines = content.strip().splitlines()
+                pixel_values = []
+                for line in lines:
+                    line = line.strip()
+                    if not line: continue
+                    val = int(line, 16)
+                    pixel_values.append(val)
+                
+                # Create 28x28 image
+                img_array = np.array(pixel_values[:784], dtype=np.uint8).reshape(28, 28)
+                img_pil = Image.fromarray(img_array, mode='L')
+                
+                # Convert to base64 for display
+                buffered = io.BytesIO()
+                img_pil.save(buffered, format="PNG")
+                img_base64 = base64.b64encode(buffered.getvalue()).decode('utf-8')
+                image_data_url = f"data:image/png;base64,{img_base64}"
             else:
                 # Assume image
                 img_bytes = file.read()
                 processed_img = preprocess_image(img_bytes)
+                image_data_url = None  # For regular images, frontend already has the data
             
             if processed_img is not None:
                 # Predict
@@ -120,10 +144,16 @@ def predict():
                 predicted_digit = int(np.argmax(prediction))
                 confidence = float(np.max(prediction))
                 
-                return jsonify({
+                response_data = {
                     'digit': predicted_digit,
                     'confidence': f"{confidence:.2%}"
-                })
+                }
+                
+                # Add image data for hex files
+                if is_hex_file and image_data_url:
+                    response_data['image_data'] = image_data_url
+                
+                return jsonify(response_data)
             else:
                 return jsonify({'error': 'Failed to process image'}), 500
         except Exception as e:
