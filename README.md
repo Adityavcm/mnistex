@@ -1,4 +1,4 @@
-# FPGA MNIST Classifier
+#MNIST Classifier
 
 This project demonstrates a hybrid software-hardware workflow to implement a digit classifier (Multi-Layer Perceptron) on an FPGA. It involves training a neural network model in Python (TensorFlow/Keras), extracting and quantizing the weights, and then performing the inference logic using Verilog.
 
