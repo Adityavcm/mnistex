@@ -1,4 +1,0 @@
-flask
-pillow
-tensorflow
-numpy
