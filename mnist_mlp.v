@@ -1,6 +1,10 @@
 `timescale 1ns / 1ps
 
-module mnist_mlp(
+module mnist_mlp #(
+    parameter WEIGHTS_FILE = "weights.hex",
+    parameter BIASES_FILE = "biases.hex",
+    parameter IMAGE_FILE = "image.hex"
+)(
     // DE2-115 Board Inputs
     input CLOCK_50,
     input [0:0] KEY,       // KEY[0] for reset
@@ -46,12 +50,12 @@ reg signed [33:0] max_val;
 
 // --- Initialization ---
 initial begin
-    $readmemh("weights.hex", weights);
-    $readmemh("biases.hex", biases);
+    $readmemh(WEIGHTS_FILE, weights);
+    $readmemh(BIASES_FILE, biases);
     // You would create an image.hex file for simulation/testing
     // For synthesis, you might initialize the image RAM differently
     // or load it from another source like a UART.
-    $readmemh("image.hex", image);
+    $readmemh(IMAGE_FILE, image);
 end
 
 
